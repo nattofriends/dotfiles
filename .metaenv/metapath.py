@@ -23,6 +23,7 @@ def main():
         for section in conf.sections():
             if section.startswith("include"):
                 _, include_path = section.split(" ", maxsplit=1)
+                print(f"Including {include_path}")
                 include_path = os.path.expandvars(os.path.expanduser(include_path))
                 subconf = ConfigParser(allow_no_value=True)
                 subconf.read(include_path)
@@ -31,22 +32,37 @@ def main():
             else:
                 source_dir = os.path.expandvars(os.path.expanduser(section))
                 if not os.path.exists(source_dir):
-                    print(f"WARNING: Skipping source directory {source_dir} which does not exist")
+                    print(f"WARNING: Skipping source directory {source_dir} which does not exist", file=sys.stderr)
                     continue
 
                 for item in conf[section]:
                     if item.startswith("@"):
                         item = item[1:]
                         dest = os.path.join(source_dir, item)
+                        print(f"Shimming {item} into {dest}")
                         fn = os.path.join(root, item)
                         with open(fn, 'w') as fh:
                             fh.write(f'exec {dest} "$@"')
                         os.chmod(fn, 0o755)
+                    elif item == "*":
+                        print(f"Linking all in {source_dir} to {root}")
+                        for star_item in os.listdir(source_dir):
+                            symlink(
+                                os.path.join(source_dir, star_item),
+                                os.path.join(root, star_item),
+                            )
                     else:
-                        os.symlink(
+                        print(f"Linking {item} into {root}")
+                        symlink(
                             os.path.join(source_dir, item),
                             os.path.join(root, item),
                         )
+
+
+def symlink(from_, to):
+    if os.path.exists(to):
+        return
+    os.symlink(from_, to)
 
 
 if __name__ == '__main__':
