@@ -176,11 +176,15 @@ let &listchars = g:baselistchars
 set splitbelow
 set splitright
 
-set diffopt+=internal,algorithm:patience
+" Not always present, like Apple vim
+silent! set diffopt+=internal,algorithm:patience
 
 " Colorscheme {{{1
 " If something goes horribly wrong, still use the built in dark colors.
 set background=dark
+
+" Thanks Apple
+let g:loaded_colorresp = 1
 
 colorscheme taxicab
 
