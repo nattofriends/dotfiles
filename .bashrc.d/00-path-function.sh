@@ -1,11 +1,34 @@
-function pathcheck {
-    [[ -d "$1" && ":$PATH:" != *":$1:"* ]]
+pathremove() {
+  case ":${PATH}:" in
+    *":${1}:"*)
+      PATH=":${PATH}:"
+      PATH="${PATH%%:"${1}":*}:${PATH#*:"${1}":}"
+      PATH="${PATH#:}"
+      PATH="${PATH%:}"
+      ;;
+  esac
 }
 
-function pathprepend {
-    pathcheck "$1" && PATH="$1:${PATH}"
+pathprepend() {
+  for dir in "$@"; do
+    dir="${dir%/}"
+    [ -d "$dir" ] || continue
+    rc_debug "prepending $dir to $PATH"
+    pathremove "$dir"
+    PATH="${dir}${PATH:+:${PATH}}"
+    rc_debug "path: $PATH"
+  done
+  export PATH
 }
 
-function pathappend {
-    pathcheck "$1" && PATH="${PATH}:$1"
+pathappend() {
+  for dir in "$@"; do
+    dir="${dir%/}"
+    [ -d "$dir" ] || continue
+    rc_debug "appending $dir to $PATH"
+    pathremove "$dir"
+    PATH="${PATH:+${PATH}:}${dir}"
+    rc_debug "path: $PATH"
+  done
+  export PATH
 }
