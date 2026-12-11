@@ -154,3 +154,6 @@
 	path = .vim/bundle/python-pep8-indent
 	url = https://github.com/Vimjas/vim-python-pep8-indent
 	branch = master
+[submodule ".vim/bundle/alloy"]
+	path = .vim/bundle/alloy
+	url = https://github.com/grafana/vim-alloy
