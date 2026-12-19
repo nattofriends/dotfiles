@@ -189,9 +189,12 @@ let g:loaded_colorresp = 1
 colorscheme taxicab
 
 " Cursor shapes
-let &t_SI = "\<Esc>[6 q\<Esc>]50;CursorShape=1\x7"
-let &t_SR = "\<Esc>[4 q\<Esc>]50;CursorShape=2\x7"
-let &t_EI = "\<Esc>[2 q\<Esc>]50;CursorShape=0\x7"
+let &t_SI = "\<Esc>[5 q\<Esc>]50;CursorShape=1\x7\<Esc>]12;#000000\x7"
+let &t_SR = "\<Esc>[3 q\<Esc>]50;CursorShape=2\x7\<Esc>]12;#000000\x7"
+let &t_EI = "\<Esc>[1 q\<Esc>]50;CursorShape=0\x7\<Esc>]12;#000000\x7"
+
+" Reset cursor shape and color to terminal defaults on exit
+let &t_te .= "\<Esc>[0 q\<Esc>]112\x7"
 
 " For 24bit support
 if has("termguicolors")
