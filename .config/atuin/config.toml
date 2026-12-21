@@ -206,3 +206,6 @@ records = true
 
 [search]
 filters = ["session", "workspace", "global"]
+
+[ai]
+enabled = false
