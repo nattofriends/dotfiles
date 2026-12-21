@@ -269,6 +269,40 @@ augroup AutoQuit
   autocmd BufEnter * if s:ShouldAutoQuit() | quit | endif
 augroup END
 
+let g:large_file_limit = 10 * 1024 * 1024 " 10 MB
+
+augroup LargeFileOptimizations
+  autocmd!
+
+  " Before reading into memory: disable swap, persistent undo, and autoread
+  autocmd BufReadPre * let s:size = getfsize(expand('<afile>')) |
+        \ if s:size > g:large_file_limit || s:size == -2 |
+        \   let b:large_file = 1 |
+        \   setlocal noswapfile noundofile noautoread bufhidden=unload |
+        \   set eventignore+=FileType |
+        \ endif
+
+  " After reading: strip syntax, folding, and expensive line rendering
+  autocmd BufReadPost * if exists('b:large_file') |
+        \   set eventignore-=FileType |
+        \   setlocal syntax=OFF filetype= foldmethod=manual |
+        \   setlocal nowrap nocursorline nocursorcolumn nolist |
+        \ endif
+
+  " Dynamically toggle global options only while inside the large buffer
+  autocmd BufEnter * if exists('b:large_file') |
+        \   let s:saved_ul = &undolevels |
+        \   set undolevels=-1 |
+        \   silent! NoMatchParen |
+        \ endif
+
+  autocmd BufLeave * if exists('b:large_file') |
+        \   let &undolevels = get(s:, 'saved_ul', 1000) |
+        \   silent! DoMatchParen |
+        \ endif
+augroup END
+
+
 " NERDCommenter {{{2
 let g:NERDSpaceDelims = 1
 " Left aligned linewise commenting.
